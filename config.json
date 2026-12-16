@@ -1,0 +1,18 @@
+{
+  "symbols_file": "stocks.txt",
+  "interval": "15m",
+  "period": "30d",
+  "signal_bars": 2,
+  "watch_pct": 1.5,
+  "mature_bars": 20,
+  "use_ema_filter": true,
+  "ema_len": 20,
+  "risk_reward": 2.0,
+  "sl_buffer_pct": 0.5,
+  "use_htf_zone": false,
+  "htf_interval": "60m",
+  "htf_period": "90d",
+  "htf_zone_mode": "Overlap",
+  "remove_zone_on_htf_fail": false,
+  "telegram": true
+}
