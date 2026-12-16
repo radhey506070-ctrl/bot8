@@ -1,10 +1,17 @@
-name: Stock Scanner
+name: Zone Scanner
 
 on:
   schedule:
-    # NSE 9:15-15:30 IST = 03:45-10:00 UTC, Mon-Fri, har 15 min
-    - cron: "*/15 3-10 * * 1-5"
-  workflow_dispatch:   # Actions tab se manual "Run workflow"
+    # Intraday timeframes: NSE hours, har 15 min (UTC; IST = UTC + 5:30)
+    - cron: "*/15 3-9 * * 1-5"
+    - cron: "0 10 * * 1-5"
+    # Daily / Weekly / Monthly... : market close ke baad (16:00 IST)
+    - cron: "30 10 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      tfs:
+        description: "intraday | htf | all | ya list jaise 15m,Daily"
+        default: "all"
 
 permissions:
   contents: read
@@ -12,13 +19,13 @@ permissions:
   id-token: write
 
 concurrency:
-  group: scanner
-  cancel-in-progress: true
+  group: zone-scanner
+  cancel-in-progress: false
 
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 60
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -33,17 +40,16 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run scanner
+      - name: Run zone scanner
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python scanner.py --config config.json
-
-      - name: Save results
-        uses: actions/upload-artifact@v4
-        with:
-          name: scan-results
-          path: results/
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+          INPUT_TFS: ${{ inputs.tfs }}
+        run: |
+          if [ "$EVENT_SCHEDULE" = "30 10 * * 1-5" ]; then TFS=htf
+          elif [ -n "$INPUT_TFS" ]; then TFS="$INPUT_TFS"
+          else TFS=intraday; fi
+          echo "Timeframes: $TFS"
+          python zonescan.py --config config.json --tfs "$TFS"
 
       - uses: actions/configure-pages@v5
 
