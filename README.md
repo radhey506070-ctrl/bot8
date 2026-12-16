@@ -1,3 +1,21 @@
+# Zone Scanner (multi-timeframe dashboard)
+
+`zonescan.py` + `site/index.html` = Zone Scanner page: timeframe tabs, **Approaching** / **In Zone / Reacting**,
+**Demand / Supply**, **All / F&O / Nifty 500**, search aur **Watchlist** (star, browser me save hota hai).
+Stock naam par click karo to TradingView chart naye tab me khulta hai.
+
+Timeframes: 5m, 10m, 15m, 30m, 1h, 2h, 4h, Daily, Weekly, Monthly, Quarterly, Half Yearly, Yearly
+(1m aur 3m nahi hain, Yahoo ka 1m data sirf 7 din ka hota hai).
+
+- Intraday timeframes har 15 min me scan hote hain, Daily/Weekly/Monthly... roz 16:00 IST par.
+- Pehli baar **Actions -> Zone Scanner -> Run workflow** me `all` chalao taaki saare timeframes ka data aa jaye.
+- Stocks ki list NSE se aati hai (Nifty 500 + F&O). Na mile to `stocks.txt` use hota hai.
+- `config.json` ke nayi keys: `approach_pct` (kitne % door tak "Approaching"), `max_bars`, `react_bars`.
+- Is scanner me EMA filter, one-trade-at-a-time aur HTF zone filter band rehte hain, taaki saare valid zones dikhein.
+- Pages: Settings -> Pages -> Source = GitHub Actions (ek baar).
+
+---
+
 # Supply & Demand PRO Stock Scanner
 
 TradingView Pine indicator ("Supply Demand PRO | Valid Pattern + Retest") ka Python port.
