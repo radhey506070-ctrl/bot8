@@ -1,0 +1,56 @@
+name: Stock Scanner
+
+on:
+  schedule:
+    # NSE 9:15-15:30 IST = 03:45-10:00 UTC, Mon-Fri, har 15 min
+    - cron: "*/15 3-10 * * 1-5"
+  workflow_dispatch:   # Actions tab se manual "Run workflow"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: scanner
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run scanner
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scanner.py --config config.json
+
+      - name: Save results
+        uses: actions/upload-artifact@v4
+        with:
+          name: scan-results
+          path: results/
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: results
+
+      - name: Deploy dashboard
+        id: deploy
+        uses: actions/deploy-pages@v4
